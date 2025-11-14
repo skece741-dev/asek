@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator dengan Riwayat</title>
+    <style>
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .container {
+            display: flex;
+            max-width: 900px;
+            width: 100%;
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .calculator {
+            flex: 1;
+            border: 3px solid #ff3366;
+            border-radius: 15px;
+            padding: 20px;
+            background: linear-gradient(to bottom, #3a3a3a, #2c2c2c);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .display {
+            width: 94%;
+            height: 80px;
+            margin-bottom: 20px;
+            text-align: right;
+            padding: 10px;
+            font-size: 32px;
+            background: linear-gradient(to right, #00b4db, #0083b0);
+            border-radius: 10px;
+            color: white;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        #display {
+            width: 90%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            text-align: right;
+            font-size: 2em;
+            color: #fff;
+            background: transparent;
+            outline: none;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-gap: 12px;
+        }
+        
+        .button {
+            padding: 18px;
+            text-align: center;
+            font-size: 20px;
+            cursor: pointer;
+            background: linear-gradient(to bottom, #ea00ff, #b100cd);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #7c0091, 0 5px 5px rgba(0, 0, 0, 0.3);
+            transition: all 0.1s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .button:hover {
+            background: linear-gradient(to bottom, #ff00ff, #cc00e6);
+        }
+        
+        .button:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #7c0091, 0 2px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .button.clear {
+            background: linear-gradient(to bottom, #ff416c, #ff4b2b);
+            box-shadow: 0 4px 0 #cc0000, 0 5px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .button.operator {
+            background: linear-gradient(to bottom, #333, #222);
+            box-shadow: 0 4px 0 #000, 0 5px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .button.equals {
+            background: linear-gradient(to bottom, #00cdac, #02aab0);
+            box-shadow: 0 4px 0 #008c80, 0 5px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .button span {
+            font-size: 12px;
+            margin-top: 5px;
+            font-weight: normal;
+        }
+        
+        .history-panel {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            max-height: 530px;
+        }
+        
+        .history-panel h2 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ff3366;
+        }
+        
+        #history-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            margin-bottom: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+        
+        .history-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #0083b0;
+        }
+        
+        .history-expression {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .history-result {
+            color: #ff3366;
+            font-weight: bold;
+            text-align: right;
+        }
+        
+        #clear-history {
+            padding: 12px;
+            background: linear-gradient(to bottom, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 3px 0 #cc0000;
+            transition: all 0.1s;
+        }
+        
+        #clear-history:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #cc0000;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .history-panel {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="calculator">
+        <div class="display">
+            <input type="text" id="display" disabled>
+        </div>
+        <div class="buttons">
+            <div class="button" onclick="appendToDisplay('7')">7 <span>seven</span></div>
+            <div class="button" onclick="appendToDisplay('8')">8 <span>eight</span></div>
+            <div class="button" onclick="appendToDisplay('9')">9 <span>nine</span></div>
+            <div class="button operator" onclick="appendToDisplay('/')">/</div>
+            
+            <div class="button" onclick="appendToDisplay('4')">4 <span>four</span></div>
+            <div class="button" onclick="appendToDisplay('5')">5 <span>five</span></div>
+            <div class="button" onclick="appendToDisplay('6')">6 <span>six</span></div>
+            <div class="button operator" onclick="appendToDisplay('*')">×</div>
+            
+            <div class="button" onclick="appendToDisplay('1')">1 <span>one</span></div>
+            <div class="button" onclick="appendToDisplay('2')">2 <span>two</span></div>
+            <div class="button" onclick="appendToDisplay('3')">3 <span>three</span></div>
+            <div class="button operator" onclick="appendToDisplay('-')">-</div>
+            
+            <div class="button" onclick="appendToDisplay('0')">0 <span>zero</span></div>
+            <div class="button" onclick="appendToDisplay('.')">.</div>
+            <div class="button equals" onclick="calculate()">=</div>
+            <div class="button operator" onclick="appendToDisplay('+')">+</div>
+            
+            <div class="button clear" onclick="clearDisplay()" style="grid-column: span 4;">C</div>
+        </div>
+    </div>
+    
+    <div class="history-panel">
+        <h2>Riwayat Perhitungan</h2>
+        <div id="history-list">
+            <!-- Riwayat akan ditampilkan di sini -->
+        </div>
+        <button id="clear-history" onclick="clearHistory()">Hapus Riwayat</button>
+    </div>
+</div>
+
+<script>
+    const display = document.getElementById('display');
+    const historyList = document.getElementById('history-list');
+    let calculationHistory = JSON.parse(localStorage.getItem('calcHistory')) || [];
+
+    // Tampilkan riwayat dari localStorage saat halaman dimuat
+    function loadHistory() {
+        historyList.innerHTML = '';
+        if (calculationHistory.length === 0) {
+            historyList.innerHTML = '<div class="history-item">Tidak ada riwayat</div>';
+            return;
+        }
+        
+        calculationHistory.forEach(item => {
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.innerHTML = `
+                <div class="history-expression">${item.expression}</div>
+                <div class="history-result">= ${item.result}</div>
+            `;
+            historyList.appendChild(historyItem);
+        });
+    }
+
+    // Tambahkan perhitungan ke riwayat
+    function addToHistory(expression, result) {
+        calculationHistory.unshift({ expression, result });
+        if (calculationHistory.length > 10) {
+            calculationHistory.pop(); // Batasi hanya 10 riwayat
+        }
+        localStorage.setItem('calcHistory', JSON.stringify(calculationHistory));
+        loadHistory();
+    }
+
+    // Hapus riwayat
+    function clearHistory() {
+        calculationHistory = [];
+        localStorage.removeItem('calcHistory');
+        loadHistory();
+    }
+
+    function appendToDisplay(value) {
+        // Prevent multiple decimal points in a number
+        if (value === '.' && display.value.includes('.') && 
+            !display.value.match(/[-+*/]/)) {
+            return;
+        }
+        
+        // If the last character is an operator and the new value is an operator, replace it
+        const lastChar = display.value.slice(-1);
+        if (['+', '-', '*', '/'].includes(lastChar) && 
+            ['+', '-', '*', '/'].includes(value)) {
+            display.value = display.value.slice(0, -1) + value;
+            return;
+        }
+        
+        display.value += value;
+    }
+
+    function clearDisplay() {
+        display.value = '';
+    }
+
+    function calculate() {
+        try {
+            // Basic validation to prevent malicious code execution
+            if (/[^0-9+\-*/.()]/.test(display.value)) {
+                display.value = 'Error';
+                return;
+            }
+            
+            // Replace consecutive operators with the last one
+            let expression = display.value.replace(/([+\-*/])[+\-*/]+/g, '$1');
+            
+            // Evaluate the expression
+            const result = eval(expression);
+            
+            // Handle division by zero
+            if (!isFinite(result)) {
+                display.value = 'Error';
+                return;
+            }
+            
+            // Add to history
+            addToHistory(expression, result);
+            
+            display.value = result;
+        } catch (error) {
+            display.value = 'Error';
+        }
+    }
+
+    // Muat riwayat saat halaman dimuat
+    window.onload = loadHistory;
+</script>
+
+</body>
+</html>
